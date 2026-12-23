@@ -23,20 +23,20 @@ All values below are generated from files in [`results/`](results/) by `scripts/
 |---|---|---|
 | Design population and flow | 42,000 homes x 3.5 persons = 147,000 people; average dry-weather flow 39.9 ML/d (13% non-residential); design peak 1,384 L/s | `results/summary.json`, `flows_by_parcel.csv` |
 | Network (synthetic) | 21.8 km in 105 reaches, 200 to 1350 mm, 242 manholes; 5.2 km is 600 mm or larger | `results/network_design.csv` |
-| COPSSW checks | depth of flow within the limit in every reach: yes. Peak velocity 0.9 to 2.4 m/s met in 105 less 12 reaches; 12 head reaches (3.1 km) carry too little flow to be self-cleansing at 1 in 100 and are flagged | `results/network_design.csv` |
+| COPSSW checks | depth of flow within the limit in every reach: yes. Peak velocity 0.9 to 2.4 m/s met in 105 less 12 reaches; 12 small upstream reaches (3.1 km) carry too little flow to be self-cleansing at 1 in 100 and are flagged | `results/network_design.csv` |
 | Depth | mean invert depth 6.5 m, deepest 21.5 m (flat ground assumed); 8.6 km (39% of length) is deeper than 6 m and costed as pipe jacking | `results/summary.json` |
-| Programme budget | S$ 163.9 million central, S$ 98.4 to 268.7 million low to high (-40% / +64%); S$ 7,511 per metre on average | `results/packages.csv`, `summary.json` |
-| Lead time | 50 months (4.2 years) from programme start to the first usable sewer on the assumed durations | `results/schedule.csv` |
+| Programme budget | S$ 163.9 million central, S$ 98.4 to 268.7 million low to high (-40% / +64%), drop structures not included; S$ 7,511 per metre on average | `results/packages.csv`, `summary.json` |
+| Lead time | 63 months (5.2 years) from programme start to the first usable sewer (the package that holds the outlet) on the assumed durations | `results/summary.json` |
 | 5-year block FY2027 to FY2031 | S$ 43.4 million at constant prices (26% of the programme), S$ 51.2 million outturn; peak year FY2032 at S$ 43.3 million | `results/cashflow_fy.csv` |
 | Development one year earlier | block rises to S$ 83.9 million and 1 package(s) cannot be ready in time (worst 6 months late) | `results/timing_sensitivity.csv` |
 | Development one year later | block falls to S$ 5.8 million | `results/timing_sensitivity.csv` |
-| Receiving sewer | an empty 1500 mm sewer is the smallest that takes the ultimate peak; if half its capacity is already used: 2100 mm | `results/capacity_trigger.csv` |
+| Receiving sewer | an empty 1350 mm sewer is the smallest of the sizes tested that takes the ultimate peak; if half its capacity is already used: 2100 mm | `results/capacity_trigger.csv` |
 
 Three things the numbers say:
 
 - **The block budget is driven by timing, not by the estimate.** Moving every need date by one year changes the 5-year block from S$ 43.4 million to S$ 83.9 million or S$ 5.8 million. The whole low-to-high cost range moves it less than that in proportion.
-- **Depth, not diameter, is the cost.** On flat ground a gravity network 3.43 km long along its main trunk ends 21.5 m down. Pipe jacking is 39% of the length and 73% of the direct cost.
-- **The "approximately 1.5 m/s" of COPSSW clause 3.2.1(e)(i) is out of reach on flat ground.** With no reach steeper than 1 in 100, choosing diameters for up to 1.0, 1.2 or 1.5 m/s moves the budget by only S$ 1.4 million, and even the 1.5 m/s choice averages 1.02 m/s ([trade-off table](#velocity-against-depth)). Depth comes from the length of the layout, not from the velocity target.
+- **Depth, not diameter, is the cost.** Pipe jacking is 39% of the length and 73% of the direct cost. The 21.5 m at the outlet is not set by the main trunk, whose own falls add up to 7.7 m, but by a side branch: R001, a 1,096 m long, 200 mm sewer for one parcel, falls 11.0 m at the assumed steepest grade of 1 in 100 and pulls everything downstream of it down.
+- **The "approximately 1.5 m/s" of COPSSW clause 3.2.1(e)(i) is not met.** With no reach steeper than 1 in 100, choosing diameters for up to 1.0, 1.2 or 1.5 m/s moves the budget by only S$ 1.4 million, and even the 1.5 m/s choice averages 1.02 m/s ([trade-off table](#velocity-against-depth)). The assumed steepest grade matters much more: 1 in 50, the grade the COPSSW advises for 200 mm sewers of small developments, gives S$ 183.0 million and 30.7 m, 1 in 200 gives S$ 140.6 million and 13.3 m but leaves 26 reaches below 0.9 m/s ([sensitivity](#sensitivity-of-the-design)).
 
 ![Plan](results/figures/plan.png)
 
@@ -101,13 +101,15 @@ The industrial estate (Business 2, plot ratio "subject to detailed planning") is
 | Minimum depth | 1.5 m below ground, read here as depth to the soffit (assumption) | 3.2.1(d)(ii) |
 | Velocity at design peak | not less than 0.9 m/s, not more than 2.4 m/s | 3.2.1(e)(ii) |
 | Target velocity | "approximately 1.5 m/s at design peak flow": not met, see below | 3.2.1(e)(i) |
+| Grade of 200 mm sewers | NOT applied. For small developments the COPSSW advises "a minimum grade of 1 in 50 where possible"; the 4.3 km of 200 mm sewer here is laid at 1 in 100 or flatter, because the ground is assumed flat | 3.2.1(e) |
 | Manhole spacing | not more than 120 m | 3.2.2(c) |
 | Levels at manholes | outgoing soffit at the lowest incoming soffit | 3.2.2(e) |
+| Drop structures | NOT designed and NOT costed. At 27 connections an incoming sewer arrives above the outgoing one, by more than 6 m at 6 of them (up to 15.6 m); the COPSSW asks for tumbling bays, backdrops or vortex drops there | 3.2.3 |
 | Roughness | Manning n = 0.013 (assumption: the COPSSW gives none) | - |
 
 **Sizing rule.** For a given diameter, the flattest slope that respects the depth limit puts the peak flow exactly at the limit depth, and the velocity there is Q / A whatever the slope. So each reach takes the smallest diameter whose velocity at the limit depth is not above 1.2 m/s (a design choice of this study), laid at the slope that gives the limit depth; if that velocity would be under 0.9 m/s the pipe is steepened until the peak flow moves at 0.9 m/s; and if that needs more than 1 in 100 (assumption) the reach is laid at 1 in 100 and flagged. No reach is laid steeper than 1 in 100: a pipe that would need more at the depth limit goes up a diameter. Diameters never decrease downstream.
 
-**Result.** 61 reaches are governed by the depth limit, 32 by self-cleansing velocity, and 12 are flagged as not self-cleansing at design peak (3.1 km of 200 mm head sewers serving single small parcels; peak velocity as low as 0.34 m/s). In a real layout those parcels would join a neighbour's sewer or be flushed; here they are reported, not hidden. Slopes run from 1 in 100 to 1 in 1418. No reach reaches the 1.5 m/s target: the fastest is 1.20 m/s.
+**Result.** 61 reaches are governed by the depth limit, 32 by self-cleansing velocity, and 12 are flagged as not self-cleansing at design peak (3.1 km of 200 mm sewers at the upstream ends, each carrying the flow of one to three parcels; peak velocity as low as 0.34 m/s). In a real layout those parcels would join a neighbour's sewer or be flushed; here they are reported, not hidden. Slopes run from 1 in 100 to 1 in 1418. No reach reaches the 1.5 m/s target: the fastest is 1.20 m/s. The step in depth at R035 in the table below is where the branch from R001 joins the main trunk.
 
 Main trunk, upstream to outlet (all 105 reaches are in [`results/network_design.csv`](results/network_design.csv)):
 
@@ -170,6 +172,8 @@ The same network sized with three ceilings on the velocity used to choose a diam
 | Manning n = 0.015 | 1,384 | 1350 | 20.4 | 9.9 | 176.0 | 13 |
 | 3.06 persons per dwelling (SingStat 2025) | 1,233 | 1350 | 20.0 | 8.9 | 165.6 | 12 |
 | industrial flow x 3 | 1,545 | 1500 | 21.6 | 8.6 | 163.9 | 12 |
+| steepest grade 1 in 50 | 1,384 | 1350 | 30.7 | 9.9 | 183.0 | 10 |
+| steepest grade 1 in 200 | 1,384 | 1350 | 13.3 | 5.9 | 140.6 | 26 |
 
 A lower flow does not make the network cheaper here: with fewer persons per dwelling the head reaches need steeper slopes to stay self-cleansing, and more of the network falls below the open-cut limit.
 
@@ -195,13 +199,15 @@ Nothing about the receiving sewer is public, so the question is turned round. Th
 | Receiving sewer D (mm) | Capacity at the COPSSW depth limit (L/s) | 0% already used | 25% already used | 50% already used | 75% already used |
 |---|---|---|---|---|---|
 | 900 | 477 | FY2036 | FY2036 | FY2035 | FY2034 |
+| 1050 | 920 | FY2039 | FY2038 | FY2036 | FY2035 |
 | 1200 | 1,201 | FY2040 | FY2038 | FY2037 | FY2036 |
+| 1350 | 1,521 | no trigger | FY2040 | FY2038 | FY2036 |
 | 1500 | 1,877 | no trigger | no trigger | FY2039 | FY2036 |
 | 1800 | 2,703 | no trigger | no trigger | FY2043 | FY2038 |
 | 2100 | 3,679 | no trigger | no trigger | no trigger | FY2039 |
 | 2400 | 4,806 | no trigger | no trigger | no trigger | FY2040 |
 
-Reading: the ultimate peak of 1,384 L/s needs at least an empty 1500 mm receiving sewer. Any assumption smaller or fuller than the "no trigger" cells means a downstream expansion has to be in the programme by the year shown, which is the first thing a real study would settle with PUB's network model.
+Reading: the ultimate peak of 1,384 L/s needs at least an empty 1350 mm receiving sewer. Any assumption smaller or fuller than the "no trigger" cells means a downstream expansion has to be in the programme by the year shown, which is the first thing a real study would settle with PUB's network model.
 
 ## 3. Cost norms
 
@@ -276,7 +282,7 @@ GeBIZ lists 20 PUB construction awards titled "Proposed Sewers ..." from 2021 to
 | PKG4 | 2031-03 | 2031-09 | 2032-09 | 2033-03 (34 months) | 2036-01 | 2036-01 | 33 |
 | PKG5 | 2035-01 | 2035-07 | 2036-07 | 2037-01 (12 months) | 2038-01 | 2038-01 | 79 |
 
-The shortest path from programme start (2027-04) to a usable sewer is 50 months. The tightest package has 6 months of float.
+The shortest path from programme start (2027-04) to a usable sewer is 63 months (2032-07): every other package drains through PKG1, so none of them is usable before PKG1 is ready. The tightest package has 6 months of float.
 
 **Cashflow rules.** Engineering fee 40% over design, 10% over tender, 50% over construction. Construction value (contract plus contingency) is certified along an S-curve, 3t^2 - 2t^3; 5% is retained, half released at completion and half at the end of the defects liability period. Outturn prices add 3% a year from 1Q2026 (assumption). PUB's own staff time for planning is not costed, which is why the first years are empty.
 
@@ -307,7 +313,7 @@ Every need date moved together:
 
 | Need dates shifted by (years) | Spend in the 5-year block, constant (S$ m) | Share of programme | Block, outturn (S$ m) | Peak year | Peak-year spend (S$ m) | Packages that cannot be ready in time | Worst delay (months) |
 |---|---|---|---|---|---|---|---|
-| -3 | 121.9 | 74% | 142.5 | FY2031 | 79.0 | 3 | 30 |
+| -3 | 121.9 | 74% | 142.5 | FY2031 | 79.0 | 4 | 30 |
 | -2 | 101.4 | 62% | 118.7 | FY2031 | 68.6 | 2 | 18 |
 | -1 | 83.9 | 51% | 98.1 | FY2031 | 54.4 | 1 | 6 |
 | 0 (base) | 43.4 | 26% | 51.2 | FY2032 | 43.3 | 0 | 0 |
@@ -326,9 +332,9 @@ With the assumed lead times, development two years earlier than the base case le
 
 ## Tests
 
-54 tests, offline. Hydraulics are checked against values worked by hand in the test file (half-bore and two-thirds-bore geometry, Manning velocity and flow, the slope for a given depth, the sizing rule); flows, the cost build-up, the S-curve, retention and the financial-year roll-up likewise. `tests/test_pipeline.py` checks the invariants of the full run (flow is conserved from parcels to outlet, the cashflow adds up to the budget, diameters never shrink downstream, levels match at manholes) and that the committed results, README and brief are what the code produces.
+56 tests, offline. Hydraulics are checked against values worked by hand in the test file (half-bore and two-thirds-bore geometry, Manning velocity and flow, the slope for a given depth, the sizing rule); flows, the cost build-up, the S-curve, retention and the financial-year roll-up likewise. `tests/test_pipeline.py` checks the invariants of the full run (flow is conserved from parcels to outlet, the cashflow adds up to the budget, diameters never shrink downstream, levels match at manholes) and that the committed results, README and brief are what the code produces.
 
-**Mutation check** ([`results/mutation_report.json`](results/mutation_report.json)): 29 of 30 mutants killed by the full suite; 29 of 30 killed with the snapshot test switched off (run on 2026-11-14, 54 tests collected). Survivor M15: equivalent on a gravity tree: flow only accumulates downstream and size_reach never picks a smaller pipe for more flow (tests/test_hydraulics.py::test_size_reach_never_picks_a_smaller_pipe_for_more_flow), so the carry-down guard never binds.
+**Mutation check** ([`results/mutation_report.json`](results/mutation_report.json)): 30 of 31 mutants killed by the full suite; 30 of 31 killed with the snapshot test switched off (run on 2026-12-23, 56 tests collected). Survivor M15: equivalent on a gravity tree: flow only accumulates downstream and size_reach never picks a smaller pipe for more flow (tests/test_hydraulics.py::test_size_reach_never_picks_a_smaller_pipe_for_more_flow), so the carry-down guard never binds.
 
 | Mutant | File | Deliberate bug | Killed | Killed without the snapshot test |
 |---|---|---|---|---|
@@ -362,6 +368,7 @@ With the assumed lead times, development two years earlier than the base case le
 | M28 | sgsewer/programme.py | build-out starts a year late | yes | yes |
 | M29 | sgsewer/capacity.py | existing use of the receiving sewer ignored | yes | yes |
 | M30 | sgsewer/pipeline.py | on-cost ratio: largest accredited-checker ratio instead of the mean | yes | yes |
+| M31 | sgsewer/programme.py | a package counted as usable before the sewers it drains through | yes | yes |
 
 ## Licence and data
 

@@ -470,7 +470,9 @@
     "_note": "ASSUMPTION throughout: nothing about the receiving sewer is public. The table answers 'how big and how empty would it have to be'.",
     "diameters_mm": [
       900,
+      1050,
       1200,
+      1350,
       1500,
       1800,
       2100,
@@ -497,7 +499,11 @@
       "dwelling_type": "Total1/",
       "basis": "SingStat table 17863, average household size of resident households"
     },
-    "industrial_intensity_factor": 3.0
+    "industrial_intensity_factor": 3.0,
+    "max_slope_one_in": [
+      50,
+      200
+    ]
   },
   "benchmarks": [
     {

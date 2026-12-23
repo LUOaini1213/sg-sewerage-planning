@@ -1,11 +1,11 @@
 {
- "date": "2026-11-14",
- "baseline": "......................................................                   [100%]",
- "baseline_without_snapshot": "....................................................                     [100%]",
- "tests_collected": 54,
- "total": 30,
- "killed": 29,
- "killed_without_snapshot": 29,
+ "date": "2026-12-23",
+ "baseline": "........................................................                 [100%]",
+ "baseline_without_snapshot": "......................................................                   [100%]",
+ "tests_collected": 56,
+ "total": 31,
+ "killed": 30,
+ "killed_without_snapshot": 30,
  "survivors": [
   "M15"
  ],
@@ -179,8 +179,8 @@
    "mutated": "d_min = 0",
    "killed": false,
    "killed_without_snapshot": false,
-   "pytest_full": "......................................................                   [100%]",
-   "pytest_without_snapshot": "....................................................                     [100%]"
+   "pytest_full": "........................................................                 [100%]",
+   "pytest_without_snapshot": "......................................................                   [100%]"
   },
   {
    "id": "M16",
@@ -342,6 +342,17 @@
    "what": "on-cost ratio: largest accredited-checker ratio instead of the mean",
    "original": "\"central\": statistics.mean(ac) + m,",
    "mutated": "\"central\": max(ac) + m,",
+   "killed": true,
+   "killed_without_snapshot": true,
+   "pytest_full": "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!",
+   "pytest_without_snapshot": "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!"
+  },
+  {
+   "id": "M31",
+   "file": "sgsewer/programme.py",
+   "what": "a package counted as usable before the sewers it drains through",
+   "original": "chain = [r] + [by_id[i] for i in p.get(\"drains_through\", [])]",
+   "mutated": "chain = [r]",
    "killed": true,
    "killed_without_snapshot": true,
    "pytest_full": "!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!",

@@ -215,6 +215,20 @@ def test_schedule_back_from_need_date_by_hand(raw_cfg):
     assert (y["float_months"], y["late_months"]) == (-13, 13)
 
 
+def test_a_package_is_usable_only_when_the_sewers_downstream_are_ready(raw_cfg):
+    pc = raw_cfg["programme"]
+    # trunk: 7500 m open cut / 300 = 25 months; branch: minimum 12 months. Approved at month 10 (S$ 100 m not reached)
+    trunk = {**PKG, "id": "T", "open_cut_m": 7500.0, "jacking_m": 0.0, "budget": 25e6, "need_date": "2033-04"}
+    branch = {**PKG, "id": "B", "open_cut_m": 300.0, "jacking_m": 0.0, "budget": 25e6, "need_date": "2031-04",
+              "drains_through": ["T"]}
+    t, b = programme.schedule([trunk, branch], pc, "2027-04")["packages"]
+    # earliest: trunk 10 + 24 + 25 = 59; the branch alone would be 10 + 24 + 12 = 46 but has nowhere to drain
+    assert t["earliest_usable_month"] == b["earliest_usable_month"] == 59
+    # trunk needed April 2033 = month 72, less 3 = 69; branch needed month 48, less 3 = 45: built by 46, usable at 69
+    assert (t["construction_end"], t["usable_month"], t["late_months"]) == (69, 69, 0)
+    assert (b["construction_end"], b["usable_month"], b["late_months"]) == (46, 69, 24)
+
+
 def test_buildout_and_flow_by_year(raw_cfg):
     assert programme.buildout_share(2032, 2033, 6) == 0.0
     assert programme.buildout_share(2033, 2033, 6) == pytest.approx(1 / 6)
@@ -231,8 +245,10 @@ def test_buildout_and_flow_by_year(raw_cfg):
 def test_packages_take_the_earliest_needed_subzone(cfg):
     rows = [{"id": "R1", "adwf_by_subzone": {"LATE": 5.0}, "length_m": 100.0, "manholes": 1, "d_mm": 200},
             {"id": "R2", "adwf_by_subzone": {"LATE": 5.0, "EARLY": 1.0}, "length_m": 50.0, "manholes": 1, "d_mm": 300}]
+    rows[0]["down_id"], rows[1]["down_id"] = "R2", "OUTLET"
     costs = {"R1": {"method": "open cut", "direct": 1000.0}, "R2": {"method": "pipe jacking", "direct": 3000.0}}
     pk = programme.make_packages(rows, costs, {"EARLY": "2030-04", "LATE": "2035-04", "_note": "x"}, cfg["cost"])
     assert [(p["id"], p["subzone"], p["reaches"]) for p in pk] == [("PKG1", "EARLY", ["R2"]), ("PKG2", "LATE", ["R1"])]
+    assert [p["drains_through"] for p in pk] == [[], ["PKG1"]]
     assert pk[0]["jacking_m"] == 50.0 and pk[0]["open_cut_m"] == 0.0 and pk[0]["max_d_mm"] == 300
     assert pk[0]["budget"] == pytest.approx(3 * 1495.0)   # gross-up of the hand check above

@@ -110,7 +110,13 @@ def context(results: Path, config: Path) -> dict[str, str]:
         "road_dropped_m": i(n["road_graph_all_m"] - n["road_graph_m"]), "osm_date": n["osm_timestamp"][:10],
         "outlet_own_m3d": i(n["outlet_own_adwf_m3d"]), "parcels_at_outlet": str(n["parcels_at_outlet"]),
         "outlet_own_share": pct(n["outlet_own_adwf_m3d"] / f["adwf_m3d"]),
-        "main_trunk_km": f"{n['main_trunk_m'] / 1000:.2f}",
+        "main_trunk_km": f"{n['main_trunk_m'] / 1000:.2f}", "main_trunk_fall": f"{n['main_trunk_own_fall_m']:.1f}",
+        "deep_head": n["deepest_path"]["reaches"][0], "deep_head_m": i(n["deepest_path"]["head_length_m"]),
+        "deep_head_d": str(n["deepest_path"]["head_d_mm"]), "deep_head_fall": f"{n['deepest_path']['head_fall_m']:.1f}",
+        "deep_head_one_in": f"{n['deepest_path']['head_one_in']:.0f}",
+        "deep_total_fall": f"{n['deepest_path']['total_fall_m']:.1f}", "deep_join": n["deepest_path"]["joins_main_trunk_at"],
+        "drops_n": str(n["drops"]["count"]), "drops_6": str(n["drops"]["over_6m"]),
+        "drops_max": f"{n['drops']['largest_m']:.1f}", "km_200": f"{n['length_by_d_mm']['200'] / 1000:.1f}",
         "manning_n": f"{hp['manning_n']['value']:g}", "v_ceiling": f"{hp['v_design_ceiling']['value']:g}",
         "v_min_cop": f"{hp['v_min']['value']:g}", "v_max_cop": f"{hp['v_max']['value']:g}",
         "v_target_cop": f"{hp['v_target_cop']['value']:g}", "min_cover": f"{hp['min_cover_to_soffit_m']['value']:g}",
@@ -147,6 +153,12 @@ def context(results: Path, config: Path) -> dict[str, str]:
         [[x["case"], i(x["peak_outlet_ls"]), x["outlet_d_mm"], f"{float(x['max_invert_depth_m']):.1f}",
           f"{float(x['jacking_m']) / 1000:.1f}", m(x["budget_central"]), x["reaches_not_self_cleansing"]]
          for x in sens])
+
+    for key, x in zip(("steep", "gentle"), [x for x in sens if x["case"].startswith("steepest grade")]):
+        ctx[f"grade_{key}"] = x["case"].removeprefix("steepest grade ")
+        ctx[f"grade_{key}_flag"] = x["reaches_not_self_cleansing"]
+        ctx[f"grade_{key}_budget"] = m(x["budget_central"])
+        ctx[f"grade_{key}_depth"] = f"{float(x['max_invert_depth_m']):.1f}"
 
     # ---- cost
     ctx.update({
@@ -230,6 +242,7 @@ def context(results: Path, config: Path) -> dict[str, str]:
         "funding_months": str(p["funding_months"]), "planning_months": str(p["planning_months"]),
         "funding_route": p["funding_route"], "funding_approved": p["funding_approved"],
         "first_ready": p["first_sewer_ready"], "last_ready": p["last_sewer_ready"],
+        "earliest_usable": p["earliest_usable"],
         "lead_min_months": str(p["min_lead_time_months"]), "lead_min_years": f"{p['min_lead_time_months'] / 12:.1f}",
         "min_float": str(p["min_float_months"]), "packages_late": str(p["packages_late"]),
         "programme_start": cfg["study"]["programme_start"],

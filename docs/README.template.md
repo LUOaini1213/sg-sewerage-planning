@@ -23,20 +23,20 @@ All values below are generated from files in [`results/`](results/) by `scripts/
 |---|---|---|
 | Design population and flow | {{homes}} homes x {{ppd}} persons = {{population}} people; average dry-weather flow {{adwf_mld}} ML/d ({{nonres_share}} non-residential); design peak {{peak_ls}} L/s | `results/summary.json`, `flows_by_parcel.csv` |
 | Network (synthetic) | {{length_km}} km in {{reaches}} reaches, {{d_min}} to {{d_max}} mm, {{manholes}} manholes; {{trunk_km}} km is 600 mm or larger | `results/network_design.csv` |
-| COPSSW checks | depth of flow within the limit in every reach: {{depth_all_ok}}. Peak velocity {{v_min_cop}} to {{v_max_cop}} m/s met in {{reaches}} less {{gov_flag}} reaches; {{gov_flag}} head reaches ({{flag_km}} km) carry too little flow to be self-cleansing at 1 in {{max_slope_one_in}} and are flagged | `results/network_design.csv` |
+| COPSSW checks | depth of flow within the limit in every reach: {{depth_all_ok}}. Peak velocity {{v_min_cop}} to {{v_max_cop}} m/s met in {{reaches}} less {{gov_flag}} reaches; {{gov_flag}} small upstream reaches ({{flag_km}} km) carry too little flow to be self-cleansing at 1 in {{max_slope_one_in}} and are flagged | `results/network_design.csv` |
 | Depth | mean invert depth {{mean_depth}} m, deepest {{max_depth}} m (flat ground assumed); {{jacking_km}} km ({{jacking_share_len}} of length) is deeper than {{open_cut_limit}} m and costed as pipe jacking | `results/summary.json` |
-| Programme budget | S$ {{budget_c}} million central, S$ {{budget_l}} to {{budget_h}} million low to high ({{range_low}} / {{range_high}}); S$ {{per_m_c}} per metre on average | `results/packages.csv`, `summary.json` |
-| Lead time | {{lead_min_months}} months ({{lead_min_years}} years) from programme start to the first usable sewer on the assumed durations | `results/schedule.csv` |
+| Programme budget | S$ {{budget_c}} million central, S$ {{budget_l}} to {{budget_h}} million low to high ({{range_low}} / {{range_high}}), drop structures not included; S$ {{per_m_c}} per metre on average | `results/packages.csv`, `summary.json` |
+| Lead time | {{lead_min_months}} months ({{lead_min_years}} years) from programme start to the first usable sewer (the package that holds the outlet) on the assumed durations | `results/summary.json` |
 | 5-year block {{fy_first}} to {{fy_last}} | S$ {{block_c}} million at constant prices ({{block_share}} of the programme), S$ {{block_o}} million outturn; peak year {{peak_fy}} at S$ {{peak_fy_c}} million | `results/cashflow_fy.csv` |
 | Development one year earlier | block rises to S$ {{block_m1}} million and {{late_m1}} package(s) cannot be ready in time (worst {{late_m1_months}} months late) | `results/timing_sensitivity.csv` |
 | Development one year later | block falls to S$ {{block_p1}} million | `results/timing_sensitivity.csv` |
-| Receiving sewer | an empty {{recv_empty_d}} mm sewer is the smallest that takes the ultimate peak; if half its capacity is already used: {{recv_half_d}} mm | `results/capacity_trigger.csv` |
+| Receiving sewer | an empty {{recv_empty_d}} mm sewer is the smallest of the sizes tested that takes the ultimate peak; if half its capacity is already used: {{recv_half_d}} mm | `results/capacity_trigger.csv` |
 
 Three things the numbers say:
 
 - **The block budget is driven by timing, not by the estimate.** Moving every need date by one year changes the 5-year block from S$ {{block_c}} million to S$ {{block_m1}} million or S$ {{block_p1}} million. The whole low-to-high cost range moves it less than that in proportion.
-- **Depth, not diameter, is the cost.** On flat ground a gravity network {{main_trunk_km}} km long along its main trunk ends {{max_depth}} m down. Pipe jacking is {{jacking_share_len}} of the length and {{jacking_share_cost}} of the direct cost.
-- **The "approximately {{v_target_cop}} m/s" of COPSSW clause 3.2.1(e)(i) is out of reach on flat ground.** With no reach steeper than 1 in {{max_slope_one_in}}, choosing diameters for up to 1.0, 1.2 or {{v_target_cop}} m/s moves the budget by only S$ {{tradeoff_spread}} million, and even the {{v_target_cop}} m/s choice averages {{tradeoff_15_vmean}} m/s ([trade-off table](#velocity-against-depth)). Depth comes from the length of the layout, not from the velocity target.
+- **Depth, not diameter, is the cost.** Pipe jacking is {{jacking_share_len}} of the length and {{jacking_share_cost}} of the direct cost. The {{max_depth}} m at the outlet is not set by the main trunk, whose own falls add up to {{main_trunk_fall}} m, but by a side branch: {{deep_head}}, a {{deep_head_m}} m long, {{deep_head_d}} mm sewer for one parcel, falls {{deep_head_fall}} m at the assumed steepest grade of 1 in {{deep_head_one_in}} and pulls everything downstream of it down.
+- **The "approximately {{v_target_cop}} m/s" of COPSSW clause 3.2.1(e)(i) is not met.** With no reach steeper than 1 in {{max_slope_one_in}}, choosing diameters for up to 1.0, 1.2 or {{v_target_cop}} m/s moves the budget by only S$ {{tradeoff_spread}} million, and even the {{v_target_cop}} m/s choice averages {{tradeoff_15_vmean}} m/s ([trade-off table](#velocity-against-depth)). The assumed steepest grade matters much more: {{grade_steep}}, the grade the COPSSW advises for 200 mm sewers of small developments, gives S$ {{grade_steep_budget}} million and {{grade_steep_depth}} m, {{grade_gentle}} gives S$ {{grade_gentle_budget}} million and {{grade_gentle_depth}} m but leaves {{grade_gentle_flag}} reaches below {{v_min_cop}} m/s ([sensitivity](#sensitivity-of-the-design)).
 
 ![Plan](results/figures/plan.png)
 
@@ -87,13 +87,15 @@ The industrial estate (Business 2, plot ratio "subject to detailed planning") is
 | Minimum depth | {{min_cover}} m below ground, read here as depth to the soffit (assumption) | 3.2.1(d)(ii) |
 | Velocity at design peak | not less than {{v_min_cop}} m/s, not more than {{v_max_cop}} m/s | 3.2.1(e)(ii) |
 | Target velocity | "approximately {{v_target_cop}} m/s at design peak flow": not met, see below | 3.2.1(e)(i) |
+| Grade of 200 mm sewers | NOT applied. For small developments the COPSSW advises "a minimum grade of 1 in 50 where possible"; the {{km_200}} km of 200 mm sewer here is laid at 1 in {{max_slope_one_in}} or flatter, because the ground is assumed flat | 3.2.1(e) |
 | Manhole spacing | not more than {{mh_spacing}} m | 3.2.2(c) |
 | Levels at manholes | outgoing soffit at the lowest incoming soffit | 3.2.2(e) |
+| Drop structures | NOT designed and NOT costed. At {{drops_n}} connections an incoming sewer arrives above the outgoing one, by more than 6 m at {{drops_6}} of them (up to {{drops_max}} m); the COPSSW asks for tumbling bays, backdrops or vortex drops there | 3.2.3 |
 | Roughness | Manning n = {{manning_n}} (assumption: the COPSSW gives none) | - |
 
 **Sizing rule.** For a given diameter, the flattest slope that respects the depth limit puts the peak flow exactly at the limit depth, and the velocity there is Q / A whatever the slope. So each reach takes the smallest diameter whose velocity at the limit depth is not above {{v_ceiling}} m/s (a design choice of this study), laid at the slope that gives the limit depth; if that velocity would be under {{v_min_cop}} m/s the pipe is steepened until the peak flow moves at {{v_min_cop}} m/s; and if that needs more than 1 in {{max_slope_one_in}} (assumption) the reach is laid at 1 in {{max_slope_one_in}} and flagged. No reach is laid steeper than 1 in {{max_slope_one_in}}: a pipe that would need more at the depth limit goes up a diameter. Diameters never decrease downstream.
 
-**Result.** {{gov_depth}} reaches are governed by the depth limit, {{gov_vel}} by self-cleansing velocity, and {{gov_flag}} are flagged as not self-cleansing at design peak ({{flag_km}} km of 200 mm head sewers serving single small parcels; peak velocity as low as {{v_low}} m/s). In a real layout those parcels would join a neighbour's sewer or be flushed; here they are reported, not hidden. Slopes run from 1 in {{slope_steep}} to 1 in {{slope_flat}}. No reach reaches the {{v_target_cop}} m/s target: the fastest is {{v_high}} m/s.
+**Result.** {{gov_depth}} reaches are governed by the depth limit, {{gov_vel}} by self-cleansing velocity, and {{gov_flag}} are flagged as not self-cleansing at design peak ({{flag_km}} km of 200 mm sewers at the upstream ends, each carrying the flow of one to three parcels; peak velocity as low as {{v_low}} m/s). In a real layout those parcels would join a neighbour's sewer or be flushed; here they are reported, not hidden. Slopes run from 1 in {{slope_steep}} to 1 in {{slope_flat}}. No reach reaches the {{v_target_cop}} m/s target: the fastest is {{v_high}} m/s. The step in depth at {{deep_join}} in the table below is where the branch from {{deep_head}} joins the main trunk.
 
 Main trunk, upstream to outlet (all {{reaches}} reaches are in [`results/network_design.csv`](results/network_design.csv)):
 
@@ -169,7 +171,7 @@ GeBIZ lists {{gebiz_n}} PUB construction awards titled "Proposed Sewers ..." fro
 
 {{schedule_table}}
 
-The shortest path from programme start ({{programme_start}}) to a usable sewer is {{lead_min_months}} months. The tightest package has {{min_float}} months of float.
+The shortest path from programme start ({{programme_start}}) to a usable sewer is {{lead_min_months}} months ({{earliest_usable}}): every other package drains through PKG1, so none of them is usable before PKG1 is ready. The tightest package has {{min_float}} months of float.
 
 **Cashflow rules.** Engineering fee 40% over design, 10% over tender, 50% over construction. Construction value (contract plus contingency) is certified along an S-curve, 3t^2 - 2t^3; {{retention}} is retained, half released at completion and half at the end of the defects liability period. Outturn prices add {{escal}} a year from {{price_base}} (assumption). PUB's own staff time for planning is not costed, which is why the first years are empty.
 

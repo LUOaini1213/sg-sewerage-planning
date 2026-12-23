@@ -65,6 +65,15 @@ def make_packages(design_rows: list[dict], reach_costs: dict[str, dict], need_da
         p["manholes"] += r["manholes"]
         p["direct"] += c["direct"]
         p["max_d_mm"] = max(p["max_d_mm"], r["d_mm"])
+    # packages a package discharges through: its sewers are of no use before those are ready
+    owner_of = {rid: s for s, p in pk.items() for rid in p["reaches"]}
+    down = {r["id"]: r.get("down_id") for r in design_rows}
+    through: dict[str, set[str]] = {s: set() for s in pk}
+    for rid, s in owner_of.items():
+        nxt = down[rid]
+        while nxt in owner_of:
+            through[s].add(owner_of[nxt])
+            nxt = down[nxt]
     out = []
     for i, s in enumerate([s for s in order if s in pk], 1):
         p = pk[s]
@@ -73,12 +82,16 @@ def make_packages(design_rows: list[dict], reach_costs: dict[str, dict], need_da
         p["length_m"] = p["open_cut_m"] + p["jacking_m"]
         p.update({k: v for k, v in costmod.gross_up(p["direct"], cc, level).items() if k != "direct"})
         out.append(p)
+    ids = {p["subzone"]: p["id"] for p in out}
+    for p in out:
+        p["drains_through"] = sorted(ids[s] for s in through[p["subzone"]] if s != p["subzone"])
     return out
 
 
 def schedule(packages: list[dict], pc: dict, start: str, shift_years: int = 0) -> dict:
     """Scheme-level planning and funding approval once, then each package as late as its need date
-    allows, but never before funding approval."""
+    allows, but never before funding approval. A package is usable only when every package it drains
+    through is ready as well: lateness and the earliest usable month count that."""
     scheme_budget = sum(p["budget"] for p in packages)
     plan = pc["planning_and_consultation_months"]["value"]
     fund, route = funding_months(scheme_budget, pc)
@@ -98,8 +111,14 @@ def schedule(packages: list[dict], pc: dict, start: str, shift_years: int = 0) -
                      "consultant_start": begin, "design_start": t_dd, "tender_start": t_ct,
                      "construction_start": t_con, "construction_months": con, "construction_end": end,
                      "dlp_end": end + pc["defects_liability_months"]["value"],
-                     "float_months": latest_start - approved, "late_months": max(0, end - finish_by),
+                     "float_months": latest_start - approved,
                      "lead_time_months": cp + dd + ct + con})
+    by_id = {r["id"]: r for r in rows}
+    for p, r in zip(packages, rows):
+        chain = [r] + [by_id[i] for i in p.get("drains_through", [])]
+        r["usable_month"] = max(x["construction_end"] for x in chain)
+        r["earliest_usable_month"] = approved + max(x["lead_time_months"] for x in chain)
+        r["late_months"] = max(0, r["usable_month"] - r["finish_by_month"])
     return {"planning_months": plan, "funding_months": fund, "funding_route": route,
             "funding_approved_month": approved, "scheme_budget": scheme_budget, "packages": rows}
 

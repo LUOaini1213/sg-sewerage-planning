@@ -12,7 +12,7 @@ Tengah is planned for about 42,000 homes (HDB). At the design basis of PUB's Cod
 
 ## 3. Proposal
 
-A network of 21.8 km of gravity sewers, 200 to 1350 mm, along the town's roads to one outlet, in 5 packages matched to the order in which the subzones are occupied. Every reach meets the Code's depth-of-flow limit; 12 short head reaches do not reach the minimum velocity and need a layout change at design stage. On flat ground the network reaches 21.5 m deep, so 8.6 km is assumed pipe-jacked.
+A network of 21.8 km of gravity sewers, 200 to 1350 mm, along the town's roads to one outlet, in 5 packages matched to the order in which the subzones are occupied. Every reach meets the Code's depth-of-flow limit; 12 small upstream reaches do not reach the minimum velocity and need a layout change at design stage. On flat ground the network reaches 21.5 m deep, so 8.6 km is assumed pipe-jacked. The drop structures needed where shallow branches meet deep sewers are not in the estimate.
 
 | Package | Serves first | Needed by (assumed) | Length (m) | of which jacked (m) | Largest D (mm) | Budget, central (S$ m) | Low to high (S$ m) |
 |---|---|---|---|---|---|---|---|
@@ -37,7 +37,7 @@ The estimate uses a cost norm by diameter and depth (S$ 7,511 per metre on avera
 
 ## 5. Programme and expenditure phasing
 
-The scheme is above S$100 million: Development Planning Committee approval. Allowing 6 months for planning and agency consultation and 8 months for funding approval, the first sewer can be ready in 2033-01, 50 months after programme start; the last in 2038-01.
+The scheme is above S$100 million: Development Planning Committee approval. Allowing 6 months for planning and agency consultation and 8 months for funding approval, the first usable sewer can be ready no earlier than 2032-07, 63 months after programme start. The first package is scheduled to be ready in 2033-01, the last in 2038-01.
 
 | Financial year | PKG1 | PKG2 | PKG3 | PKG4 | PKG5 | Total, constant prices | Total, outturn |
 |---|---|---|---|---|---|---|---|
@@ -59,7 +59,7 @@ The scheme is above S$100 million: Development Planning Committee approval. Allo
 ## 6. Risks
 
 - **Development timing.** If occupation comes one year earlier, the block needs S$ 83.9 million and 1 package(s) cannot be ready in time; one year later, S$ 5.8 million. The block should be reviewed whenever HDB's programme moves.
-- **Downstream capacity.** The ultimate peak needs at least an empty 1500 mm receiving sewer (2100 mm if half its capacity is in use). A smaller or fuller sewer adds a downstream expansion that is not in this estimate.
+- **Downstream capacity.** The ultimate peak needs at least an empty 1350 mm receiving sewer (2100 mm if half its capacity is in use). A smaller or fuller sewer adds a downstream expansion that is not in this estimate.
 - **Depth and ground.** The flat-ground assumption sets the depth; real levels could cut or add to the jacked length.
 - **Industrial flows.** The industrial estate's flow is a placeholder.
 

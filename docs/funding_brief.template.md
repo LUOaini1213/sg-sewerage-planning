@@ -12,7 +12,7 @@ Tengah is planned for about {{homes}} homes (HDB). At the design basis of PUB's 
 
 ## 3. Proposal
 
-A network of {{length_km}} km of gravity sewers, {{d_min}} to {{d_max}} mm, along the town's roads to one outlet, in {{n_packages}} packages matched to the order in which the subzones are occupied. Every reach meets the Code's depth-of-flow limit; {{gov_flag}} short head reaches do not reach the minimum velocity and need a layout change at design stage. On flat ground the network reaches {{max_depth}} m deep, so {{jacking_km}} km is assumed pipe-jacked.
+A network of {{length_km}} km of gravity sewers, {{d_min}} to {{d_max}} mm, along the town's roads to one outlet, in {{n_packages}} packages matched to the order in which the subzones are occupied. Every reach meets the Code's depth-of-flow limit; {{gov_flag}} small upstream reaches do not reach the minimum velocity and need a layout change at design stage. On flat ground the network reaches {{max_depth}} m deep, so {{jacking_km}} km is assumed pipe-jacked. The drop structures needed where shallow branches meet deep sewers are not in the estimate.
 
 {{package_table}}
 
@@ -31,7 +31,7 @@ The estimate uses a cost norm by diameter and depth (S$ {{per_m_c}} per metre on
 
 ## 5. Programme and expenditure phasing
 
-The scheme is {{funding_route}}. Allowing {{planning_months}} months for planning and agency consultation and {{funding_months}} months for funding approval, the first sewer can be ready in {{first_ready}}, {{lead_min_months}} months after programme start; the last in {{last_ready}}.
+The scheme is {{funding_route}}. Allowing {{planning_months}} months for planning and agency consultation and {{funding_months}} months for funding approval, the first usable sewer can be ready no earlier than {{earliest_usable}}, {{lead_min_months}} months after programme start. The first package is scheduled to be ready in {{first_ready}}, the last in {{last_ready}}.
 
 {{fy_table}}
 

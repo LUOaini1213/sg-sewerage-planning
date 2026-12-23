@@ -94,6 +94,8 @@ MUTANTS = [
      "existing use of the receiving sewer ignored"),
     ("M30", "sgsewer/pipeline.py", '"central": statistics.mean(ac) + m,', '"central": max(ac) + m,',
      "on-cost ratio: largest accredited-checker ratio instead of the mean"),
+    ("M31", "sgsewer/programme.py", 'chain = [r] + [by_id[i] for i in p.get("drains_through", [])]', "chain = [r]",
+     "a package counted as usable before the sewers it drains through"),
 ]
 
 
