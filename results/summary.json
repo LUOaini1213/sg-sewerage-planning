@@ -139,6 +139,35 @@
    "R104"
   ],
   "main_trunk_m": 3432.25,
+  "main_trunk_own_fall_m": 7.68091,
+  "deepest_path": {
+   "reaches": [
+    "R001",
+    "R025",
+    "R035",
+    "R044",
+    "R057",
+    "R075",
+    "R084",
+    "R097",
+    "R098",
+    "R100",
+    "R101",
+    "R103",
+    "R104"
+   ],
+   "head_length_m": 1096.28,
+   "head_d_mm": 200,
+   "head_one_in": 100.0,
+   "head_fall_m": 10.9628,
+   "joins_main_trunk_at": "R035",
+   "total_fall_m": 18.614561
+  },
+  "drops": {
+   "count": 27,
+   "over_6m": 6,
+   "largest_m": 15.588592
+  },
   "length_by_d_mm": {
    "200": 4266.72,
    "225": 652.61,
@@ -246,7 +275,8 @@
   "funding_approved": "2028-06",
   "first_sewer_ready": "2033-01",
   "last_sewer_ready": "2038-01",
-  "min_lead_time_months": 50,
+  "min_lead_time_months": 63,
+  "earliest_usable": "2032-07",
   "packages_late": 0,
   "min_float_months": 6,
   "fy_constant": {
@@ -295,7 +325,7 @@
  "receiving_sewer": {
   "ultimate_peak_ls": 1383.92214,
   "smallest_adequate_d_mm": {
-   "0.0": 1500,
+   "0.0": 1350,
    "0.25": 1500,
    "0.5": 2100,
    "0.75": null

@@ -115,6 +115,19 @@ def compute(cfg: dict | None = None) -> dict:
         main.append(cur["id"])
     main.reverse()
 
+    # what sets the deepest invert: from the outlet upstream, always following the lowest incoming sewer
+    cur = max(rows, key=lambda r: r["invert_down_m"])
+    deep = [cur]
+    while cur["upstream_ids"]:
+        cur = max((by_id[i] for i in cur["upstream_ids"]), key=lambda r: r["soffit_down_m"])
+        deep.append(cur)
+    deep.reverse()
+    fall = lambda r: r["soffit_down_m"] - r["soffit_up_m"]  # noqa: E731
+    joins = next(r for r in deep if r["id"] in main)
+    # incoming sewers that arrive above the outgoing one (COPSSW cl. 3.2.3 asks for a drop structure)
+    drops = [d for r in rows for u in r["upstream_ids"]
+             if (d := r["soffit_up_m"] - by_id[u]["soffit_down_m"]) > 0.001]
+
     norms = cost.norm_table(cc, hp, NORM_DEPTHS)
     packages = programme.make_packages(rows, base["costs"]["central"], pc["need_dates"], cc)
     pk_low = programme.make_packages(rows, base["costs"]["low"], pc["need_dates"], cc, "low")
@@ -156,6 +169,10 @@ def compute(cfg: dict | None = None) -> dict:
     for name, kw in cases:
         d = base if not kw else one_design(cfg, parcels, graph, **kw)
         sens.append({"case": name, **d["stats"]})
+    for g in sc["max_slope_one_in"]:
+        alt = copy.deepcopy(cfg)
+        alt["hydraulics"]["max_slope"]["value"] = 1.0 / g
+        sens.append({"case": f"steepest grade 1 in {g}", **one_design(alt, parcels, graph)["stats"]})
 
     tradeoff = []
     for c in hp["v_design_ceiling_alternatives"]:
@@ -205,6 +222,12 @@ def compute(cfg: dict | None = None) -> dict:
             "outlet_own_adwf_m3d": tree["outlet_own_adwf"],
             "parcels_at_outlet": sum(1 for x in tree["snaps"] if x["node"] == tree["outlet"]),
             "main_trunk": main, "main_trunk_m": sum(by_id[i]["length_m"] for i in main),
+            "main_trunk_own_fall_m": sum(fall(by_id[i]) for i in main),
+            "deepest_path": {"reaches": [r["id"] for r in deep], "head_length_m": deep[0]["length_m"],
+                             "head_d_mm": deep[0]["d_mm"], "head_one_in": deep[0]["one_in"],
+                             "head_fall_m": fall(deep[0]), "joins_main_trunk_at": joins["id"],
+                             "total_fall_m": sum(fall(r) for r in deep)},
+            "drops": {"count": len(drops), "over_6m": sum(1 for d in drops if d > 6.0), "largest_m": max(drops)},
             "length_by_d_mm": {str(d): sum(r["length_m"] for r in rows if r["d_mm"] == d)
                                for d in sorted({r["d_mm"] for r in rows})},
         },
@@ -227,8 +250,9 @@ def compute(cfg: dict | None = None) -> dict:
                 sched["funding_approved_month"], start),
             "first_sewer_ready": programme.month_label(min(s["construction_end"] for s in sched["packages"]), start),
             "last_sewer_ready": programme.month_label(max(s["construction_end"] for s in sched["packages"]), start),
-            "min_lead_time_months": sched["funding_approved_month"] + min(s["lead_time_months"]
-                                                                          for s in sched["packages"]),
+            "min_lead_time_months": min(s["earliest_usable_month"] for s in sched["packages"]),
+            "earliest_usable": programme.month_label(min(s["earliest_usable_month"] for s in sched["packages"]),
+                                                     start),
             "packages_late": sum(1 for s in sched["packages"] if s["late_months"] > 0),
             "min_float_months": min(s["float_months"] for s in sched["packages"]),
             **{k: bud[k] for k in ("fy_constant", "fy_outturn", "block_years", "block_constant", "block_outturn",

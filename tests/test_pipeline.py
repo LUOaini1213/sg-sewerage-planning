@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from sgsewer import cost, flows, pipeline, programme, readme
+from sgsewer import capacity, cost, flows, pipeline, programme, readme
 from sgsewer import hydraulics as hy
 
 REPO = Path(__file__).resolve().parents[1]
@@ -150,6 +150,33 @@ def test_sentences_in_the_readme_still_hold(res):
     snaps = {x["id"]: x for x in res["tree"]["snaps"]}
     assert n["parcels_at_outlet"] == sum(1 for x in snaps.values() if x["node"] == res["tree"]["outlet"]) > 0
     assert len(res["packages"]) == 5
+    # "every other package drains through PKG1", which holds the outlet
+    assert [("PKG1" in p["drains_through"]) for p in res["packages"]] == [False, True, True, True, True]
+    first = res["schedule"]["packages"][0]
+    assert s["programme"]["min_lead_time_months"] == first["earliest_usable_month"] \
+        == first["construction_end"] - first["float_months"]
+    # "each carrying the flow of one to three parcels", and the head of the deepest path serves one
+    by = {r["id"]: r for r in res["rows"]}
+    own = {t["id"]: sum(1 for x in snaps.values() if x["node"] == t["up"]) for t in res["tree"]["reaches"]}
+    served = lambda i: own[i] + sum(served(u) for u in by[i]["upstream_ids"])  # noqa: E731
+    assert {served(r["id"]) for r in res["rows"] if not r["velocity_ok"]} == {1, 2, 3}
+    deep = n["deepest_path"]
+    assert served(deep["reaches"][0]) == 1 and deep["reaches"][0] not in n["main_trunk"]
+    assert deep["total_fall_m"] == pytest.approx(
+        n["max_invert_depth_m"] - hp["min_cover_to_soffit_m"]["value"] - by[deep["reaches"][-1]]["d_mm"] / 1000)
+    assert n["main_trunk_own_fall_m"] < 0.5 * deep["total_fall_m"] < deep["head_fall_m"]
+    steep, gentle = (sens[f"steepest grade 1 in {g}"] for g in res["cfg"]["sensitivity"]["max_slope_one_in"])
+    assert steep["budget_central"] - gentle["budget_central"] > 5 * (max(budgets) - min(budgets))
+
+
+def test_smallest_receiving_sewer_is_not_skipped(res):
+    """The headline 'smallest sewer' must not depend on a gap in the list of sizes tested."""
+    hp = res["cfg"]["hydraulics"]
+    peak = res["summary"]["receiving_sewer"]["ultimate_peak_ls"]
+    for used in (0.0, 0.5):
+        fits = [d for d in hp["diameters_mm"]
+                if (1 - used) * 1000 * capacity.capacity_at_limit(d, hp, 1.5) >= peak]
+        assert res["summary"]["receiving_sewer"]["smallest_adequate_d_mm"][str(used)] == min(fits)
 
 
 def test_sensitivities_move_the_right_way(res):
