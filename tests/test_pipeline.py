@@ -165,6 +165,13 @@ def test_sentences_in_the_readme_still_hold(res):
     assert deep["total_fall_m"] == pytest.approx(
         n["max_invert_depth_m"] - hp["min_cover_to_soffit_m"]["value"] - by[deep["reaches"][-1]]["d_mm"] / 1000)
     assert n["main_trunk_own_fall_m"] < 0.5 * deep["total_fall_m"] < deep["head_fall_m"]
+    # drop structures: every reach names its downstream one; compare the two soffits at that manhole
+    steps = [by[r["down_id"]]["soffit_up_m"] - r["soffit_down_m"] for r in res["rows"] if r["down_id"] in by]
+    assert min(steps) > -1e-9                                             # nothing flows uphill at a manhole
+    assert n["drops"] == {"count": sum(x > 0.001 for x in steps), "over_6m": sum(x > 6 for x in steps),
+                          "largest_m": max(steps)}
+    # "200 mm sewer here is laid at 1 in 100 or flatter": the COPSSW 1 in 50 advice is not applied
+    assert all(r["one_in"] >= 100 - 1e-9 > 50 for r in res["rows"] if r["d_mm"] == 200)
     steep, gentle = (sens[f"steepest grade 1 in {g}"] for g in res["cfg"]["sensitivity"]["max_slope_one_in"])
     assert steep["budget_central"] - gentle["budget_central"] > 5 * (max(budgets) - min(budgets))
 

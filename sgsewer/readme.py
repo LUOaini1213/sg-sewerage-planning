@@ -116,7 +116,7 @@ def context(results: Path, config: Path) -> dict[str, str]:
         "deep_head_one_in": f"{n['deepest_path']['head_one_in']:.0f}",
         "deep_total_fall": f"{n['deepest_path']['total_fall_m']:.1f}", "deep_join": n["deepest_path"]["joins_main_trunk_at"],
         "drops_n": str(n["drops"]["count"]), "drops_6": str(n["drops"]["over_6m"]),
-        "drops_max": f"{n['drops']['largest_m']:.1f}",
+        "drops_max": f"{n['drops']['largest_m']:.1f}", "km_200": f"{n['length_by_d_mm']['200'] / 1000:.1f}",
         "manning_n": f"{hp['manning_n']['value']:g}", "v_ceiling": f"{hp['v_design_ceiling']['value']:g}",
         "v_min_cop": f"{hp['v_min']['value']:g}", "v_max_cop": f"{hp['v_max']['value']:g}",
         "v_target_cop": f"{hp['v_target_cop']['value']:g}", "min_cover": f"{hp['min_cover_to_soffit_m']['value']:g}",

@@ -36,7 +36,7 @@ Three things the numbers say:
 
 - **The block budget is driven by timing, not by the estimate.** Moving every need date by one year changes the 5-year block from S$ 43.4 million to S$ 83.9 million or S$ 5.8 million. The whole low-to-high cost range moves it less than that in proportion.
 - **Depth, not diameter, is the cost.** Pipe jacking is 39% of the length and 73% of the direct cost. The 21.5 m at the outlet is not set by the main trunk, whose own falls add up to 7.7 m, but by a side branch: R001, a 1,096 m long, 200 mm sewer for one parcel, falls 11.0 m at the assumed steepest grade of 1 in 100 and pulls everything downstream of it down.
-- **The "approximately 1.5 m/s" of COPSSW clause 3.2.1(e)(i) is not met.** With no reach steeper than 1 in 100, choosing diameters for up to 1.0, 1.2 or 1.5 m/s moves the budget by only S$ 1.4 million, and even the 1.5 m/s choice averages 1.02 m/s ([trade-off table](#velocity-against-depth)). The assumed steepest grade matters much more: 1 in 50 gives S$ 183.0 million and 30.7 m, 1 in 200 gives S$ 140.6 million and 13.3 m but leaves 26 reaches below 0.9 m/s ([sensitivity](#sensitivity-of-the-design)).
+- **The "approximately 1.5 m/s" of COPSSW clause 3.2.1(e)(i) is not met.** With no reach steeper than 1 in 100, choosing diameters for up to 1.0, 1.2 or 1.5 m/s moves the budget by only S$ 1.4 million, and even the 1.5 m/s choice averages 1.02 m/s ([trade-off table](#velocity-against-depth)). The assumed steepest grade matters much more: 1 in 50, the grade the COPSSW advises for 200 mm sewers of small developments, gives S$ 183.0 million and 30.7 m, 1 in 200 gives S$ 140.6 million and 13.3 m but leaves 26 reaches below 0.9 m/s ([sensitivity](#sensitivity-of-the-design)).
 
 ![Plan](results/figures/plan.png)
 
@@ -101,6 +101,7 @@ The industrial estate (Business 2, plot ratio "subject to detailed planning") is
 | Minimum depth | 1.5 m below ground, read here as depth to the soffit (assumption) | 3.2.1(d)(ii) |
 | Velocity at design peak | not less than 0.9 m/s, not more than 2.4 m/s | 3.2.1(e)(ii) |
 | Target velocity | "approximately 1.5 m/s at design peak flow": not met, see below | 3.2.1(e)(i) |
+| Grade of 200 mm sewers | NOT applied. For small developments the COPSSW advises "a minimum grade of 1 in 50 where possible"; the 4.3 km of 200 mm sewer here is laid at 1 in 100 or flatter, because the ground is assumed flat | 3.2.1(e) |
 | Manhole spacing | not more than 120 m | 3.2.2(c) |
 | Levels at manholes | outgoing soffit at the lowest incoming soffit | 3.2.2(e) |
 | Drop structures | NOT designed and NOT costed. At 27 connections an incoming sewer arrives above the outgoing one, by more than 6 m at 6 of them (up to 15.6 m); the COPSSW asks for tumbling bays, backdrops or vortex drops there | 3.2.3 |
